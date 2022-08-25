@@ -57,7 +57,15 @@ static unsigned int mtu_mod_hook(unsigned int hook, struct sk_buff *skb,
 static struct list_head gMtuModBrList;
 static spinlock_t   lock;
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4,13,0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0)
+static struct nf_hook_ops mtu_mod_ops={
+	.hook = mtu_mod_hook,
+	.priv = THIS_MODULE,
+	.pf = PF_BRIDGE,
+	.hooknum = NF_BR_FORWARD, /*before deliver a SKB to the destination port*/
+	.priority = NF_BR_PRI_FIRST
+};
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4,13,0)
 static struct nf_hook_ops mtu_mod_ops={
         (nf_hookfn *)mtu_mod_hook,
         NULL,

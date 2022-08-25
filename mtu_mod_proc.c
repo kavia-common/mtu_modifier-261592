@@ -31,6 +31,7 @@
 #include <linux/in.h>
 #include <linux/if_ether.h>
 #include <linux/inet.h>
+#include <linux/version.h>
 #include <asm/uaccess.h>
 
 #ifndef MTU_MODIFIER_FILE_NAME
@@ -74,12 +75,12 @@ int extract_nvp_value(char *buffer,char *pKey, char *pValue, int strSize)
 	return(0);
 }
 
-static ssize_t mtu_mod_read_proc(struct file *fp, char *buf, size_t len, loff_t *off)
+static ssize_t mtu_mod_read_proc(struct file *fp, char __user *buf, size_t len, loff_t *off)
 {
 	return(0);
 }
 
-static ssize_t mtu_mod_write_proc(struct file *fp, const char *buffer, size_t count, loff_t *off)
+static ssize_t mtu_mod_write_proc(struct file *fp, const char __user *buffer, size_t count, loff_t *off)
 {
 	char brName[32], mtuStr[8],icmpStr[2], segStr[2], ipaddr[16];
 	int len, mtu=0, icmpFlag=0, segFlag=0;
@@ -121,11 +122,18 @@ static ssize_t mtu_mod_write_proc(struct file *fp, const char *buffer, size_t co
 	return(count);
 }
 
-static const struct file_operations mtu_mod_proc_file_fops = {
- .owner = THIS_MODULE,
- .write = mtu_mod_write_proc,
- .read  = mtu_mod_read_proc,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 5, 0)
+static const struct proc_ops mtu_mod_proc_file_ops = {
+	.proc_read  = mtu_mod_read_proc,
+	.proc_write = mtu_mod_write_proc,
 };
+#else
+static const struct file_operations mtu_mod_proc_file_ops = {
+	.owner = THIS_MODULE,
+	.read  = mtu_mod_read_proc,
+	.write = mtu_mod_write_proc,
+};
+#endif
 
 int init_mtu_mod_proc(void)
 {
@@ -133,7 +141,7 @@ int init_mtu_mod_proc(void)
 		return(-1);
 	
 	/* create the /proc file */
-	mtu_mod_proc_file = proc_create(MTU_MODIFIER_FILE_NAME, 0644, init_net.proc_net, &mtu_mod_proc_file_fops);
+	mtu_mod_proc_file = proc_create(MTU_MODIFIER_FILE_NAME, 0644, init_net.proc_net, &mtu_mod_proc_file_ops);
 	if (mtu_mod_proc_file == NULL){
 		remove_proc_entry(MTU_MODIFIER_FILE_NAME, NULL);
 		printk(KERN_EMERG "Error: Could not initialize %s\n",MTU_MODIFIER_FILE_NAME);
