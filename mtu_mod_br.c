@@ -173,7 +173,7 @@ void mtu_mod_create_node(char *pBrName,char segmentFlag, char icmpFlag, int mtu,
 
     pNode = mtu_mod_search_node(pBrName);
     if(pNode == NULL){
-        pNode = kmalloc(sizeof(mtu_mod_node_t), GFP_KERNEL);
+        pNode = kmalloc(sizeof(mtu_mod_node_t), GFP_ATOMIC);
         if(pNode==NULL){
             mtu_mod_unlock();
             printk(KERN_ERR "Failed to allocate memory for bridge %s\n", pBrName);
