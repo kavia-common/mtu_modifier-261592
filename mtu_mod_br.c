@@ -59,7 +59,7 @@ static spinlock_t   lock;
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5,13,0)
 static struct nf_hook_ops mtu_mod_ops={
-	.hook = mtu_mod_hook,
+	.hook = (nf_hookfn *)mtu_mod_hook,
 	.priv = THIS_MODULE,
 	.pf = PF_BRIDGE,
 	.hooknum = NF_BR_FORWARD, /*before deliver a SKB to the destination port*/
