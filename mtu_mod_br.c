@@ -316,7 +316,7 @@ static void mtu_mod_send_icmp_too_big_frame(const struct net_device *pInDev, str
     /*assign necessary fields for icmp skb*/
     skb_put(icmpSkb, pDst - skb_mac_header(icmpSkb));
     icmpSkb->data = skb_mac_header(icmpSkb);
-    icmpSkb->dev = pInDev;
+    icmpSkb->dev = (struct net_device *) pInDev;
     icmpSkb->protocol = htons(ETH_P_IP);
 
     /*send this skb out*/
